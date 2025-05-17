@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Historial de Ventas</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+  </head>
+  <body>
+    <h1>Historial de Ventas</h1>
+    <form method="GET" action="/historial" style="margin-bottom: 20px;">
+      <label for="usuario">Filtrar por usuario:</label>
+      <select name="usuario" id="usuario" onchange="this.form.submit()">
+        <option value="">— Ver todos —</option>
+        <option value="alexei" {% if usuario == 'alexei' %}selected{% endif %}>Alexei</option>
+        <option value="raul" {% if usuario == 'raul' %}selected{% endif %}>Raúl</option>
+      </select>
+    </form>
+    
+    <table border="1" cellspacing="0" cellpadding="8">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>10 kg</th>
+          <th>20 kg</th>
+          <th>30 kg</th>
+          <th>Total tanques</th>
+          <th>Total kg</th>
+          <th>Billetes</th>
+          <th>$10 y $5</th>
+          <th>$2 y $1</th>
+          <th>Cambio total</th>
+          <th>Usuario</th>
+        </tr>
+      </thead>
+      
+      </thead>
+      <tbody>
+        {% for fila in registros %}
+        
+        <tr>
+        <td>{{ fila[0] }}</td> <!-- Fecha, acuerdateeee en estos campos-->
+        <td>{{ fila[1] }}</td> <!-- t10 -->
+        <td>{{ fila[2] }}</td> <!-- t20 -->
+        <td>{{ fila[3] }}</td> <!-- t30 -->
+        <td>{{ fila[4] }}</td> <!-- total tanques -->
+        <td>{{ fila[5] }}</td> <!-- total kg -->
+        <td>${{ fila[6] }}</td> <!-- billetes -->
+        <td>${{ fila[7] }}</td> <!-- monedas 10/5 -->
+        <td>${{ fila[8] }}</td> <!-- monedas 2/1 -->
+        <td><strong>${{ fila[9] }}</strong></td> <!-- cambio -->
+        <td>{{ fila[10] }}</td><!-- usuario -->
+        <td>
+          <td>
+            <a class="boton-secundario" href="/editar/{{ fila[11] }}">Editar</a>
+            <form method="POST" action="/eliminar/{{ fila[11] }}" style="display:inline;" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este registro?');">
+            <button class="boton-peligro" type="submit">Eliminar</button>
+            </form>
+          </td>
+          
+        </td>
+        
+        </tr>
+        {% endfor %}
+
+      </tbody>
+    </table>
+
+    <br />
+    <hr />
+    <a class="boton-secundario" href="/">← Volver al registro</a>
+  </body>
+</html>

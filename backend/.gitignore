@@ -1,0 +1,21 @@
+# Created by venv; see https://docs.python.org/3/library/venv.html
+# Ignorar la base de datos
+DB/gas.db
+
+# Ignorar entornos virtuales
+backend/
+env/
+venv/
+
+# Ignorar archivos de Python compilados
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Archivos de macOS
+.DS_Store
+
+# Ignorar configuraciones personales de VSCode u otros editores
+.vscode/
+
+

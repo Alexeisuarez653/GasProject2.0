@@ -1,0 +1,153 @@
+from flask import Flask, render_template, request, redirect
+import sqlite3
+from datetime import date
+from flask import flash
+from weasyprint import HTML
+from flask import make_response
+app = Flask(__name__)
+app.secret_key = 'gas01'
+
+# Crear base de datos si no existe
+def init_db():
+    with sqlite3.connect('DB/gas.db') as conn:
+        conn.execute('''
+            CREATE TABLE IF NOT EXISTS ventas (
+                
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                fecha TEXT,
+                t10 INTEGER,
+                t20 INTEGER,
+                t30 INTEGER,
+                billetes INTEGER,
+                monedas_10_5 INTEGER,
+                monedas_1_2 INTEGER,
+                total_tanques INTEGER,
+                total_kg INTEGER,
+                total_cambio INTEGER
+                usuario TEXT
+            )
+        ''')
+
+@app.route('/')
+def index():
+    usuario = request.args.get('usuario', 'desconocido')
+    return render_template('index.html')
+
+@app.route('/guardar', methods=['POST'])
+def guardar():
+    data = request.form
+    usuario = data.get("usuario", "desconocido")
+    print("Usuario recibido:", usuario)  
+    t10 = int(data.get('t10') or 0)
+    t20 = int(data.get('t20') or 0)
+    t30 = int(data.get('t30') or 0)
+    billetes = int(data.get('billetes') or 0)
+    monedas_10_5 = int(data.get('monedas_10_5') or 0)
+    monedas_1_2 = int(data.get('monedas_1_2') or 0)
+
+
+    total_tanques = t10 + t20 + t30
+    total_kg = (t10 * 10) + (t20 * 20) + (t30 * 30)
+    total_cambio = billetes + monedas_10_5 + monedas_1_2
+
+    with sqlite3.connect('DB/gas.db') as conn:
+        conn.execute('''
+            INSERT INTO ventas (fecha, t10, t20, t30, billetes, monedas_10_5, monedas_1_2, total_tanques, total_kg, total_cambio, usuario)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (str(date.today()), t10, t20, t30, billetes, monedas_10_5, monedas_1_2, total_tanques, total_kg, total_cambio, usuario))
+    flash('✅ Registro guardado correctamente.')
+    return redirect('/')
+@app.route('/historial')
+def historial():
+    usuario = request.args.get('usuario')  # viene del formulario GET
+
+    with sqlite3.connect('DB/gas.db') as conn:
+        cursor = conn.cursor()
+        if usuario:
+            cursor.execute('''
+                SELECT fecha, t10, t20, t30, total_tanques, total_kg, billetes, monedas_10_5, monedas_1_2, total_cambio, usuario, id
+
+                FROM ventas WHERE usuario = ? ORDER BY fecha DESC
+            ''', (usuario,))
+        else:          
+            cursor.execute('''
+            SELECT fecha, t10, t20, t30, total_tanques, total_kg, billetes,
+               monedas_10_5, monedas_1_2, total_cambio, usuario, id
+                FROM ventas ORDER BY fecha DESC
+                ''')
+
+
+        registros = cursor.fetchall()
+
+    return render_template('historial.html', registros=registros, usuario=usuario)
+
+@app.route('/editar/<int:id>', methods=['GET', 'POST'])
+def editar(id):
+    if request.method == 'POST':
+        data = request.form
+        t10 = int(data.get('t10', 0))
+        t20 = int(data.get('t20', 0))
+        t30 = int(data.get('t30', 0))
+        billetes = int(data.get('billetes', 0))
+        monedas_10_5 = int(data.get('monedas_10_5', 0))
+        monedas_1_2 = int(data.get('monedas_1_2', 0))
+
+        total_tanques = t10 + t20 + t30
+        total_kg = (t10 * 10) + (t20 * 20) + (t30 * 30)
+        total_cambio = billetes + monedas_10_5 + monedas_1_2
+
+        with sqlite3.connect('DB/gas.db') as conn:
+            conn.execute('''
+                UPDATE ventas SET
+                    t10 = ?, t20 = ?, t30 = ?,
+                    billetes = ?, monedas_10_5 = ?, monedas_1_2 = ?,
+                    total_tanques = ?, total_kg = ?, total_cambio = ?
+                WHERE id = ?
+            ''', (t10, t20, t30, billetes, monedas_10_5, monedas_1_2,
+                  total_tanques, total_kg, total_cambio, id))
+
+        flash('✅ Registro actualizado correctamente.')
+        return redirect('/historial')
+
+    # Método GET: mostrar formulario
+    with sqlite3.connect('DB/gas.db') as conn:
+        cursor = conn.cursor()
+        cursor.execute('SELECT * FROM ventas WHERE id = ?', (id,))
+        registro = cursor.fetchone()
+
+    return render_template('editar.html', registro=registro)
+@app.route('/eliminar/<int:id>', methods=['POST'])
+def eliminar(id):
+    with sqlite3.connect('DB/gas.db') as conn:
+        cursor = conn.cursor()
+        cursor.execute('DELETE FROM ventas WHERE id = ?', (id,))
+        conn.commit()
+        flash('🗑️ Registro eliminado correctamente.')
+    return redirect('/historial')
+
+@app.route('/historial/pdf')
+def historial_pdf():
+    with sqlite3.connect('DB/gas.db') as conn:
+        cursor = conn.cursor()
+        cursor.execute('''
+            SELECT fecha, t10, t20, t30, total_tanques, total_kg,
+                   billetes, monedas_10_5, monedas_1_2, total_cambio, id
+            FROM ventas ORDER BY fecha DESC
+        ''')
+        registros = cursor.fetchall()
+
+    rendered = render_template('pdf_template.html', registros=registros)
+    pdf = HTML(string=rendered).write_pdf()
+
+    response = make_response(pdf)
+    response.headers['Content-Type'] = 'application/pdf'
+    response.headers['Content-Disposition'] = 'inline; filename=historial_ventas.pdf'
+    return response
+
+#http://127.0.0.1:5000/  <- ruta de navegador para que no se me olvide
+if __name__ == '__main__':
+    init_db()
+    # app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)
+    app.run()
+
+

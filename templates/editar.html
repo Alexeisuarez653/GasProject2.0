@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Editar Registro</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+  </head>
+  <body>
+    <h1>Editar Registro</h1>
+
+    <form action="" method="POST">
+      <section>
+        <h2>Tanques entregados</h2>
+        <label>10 kg:</label>
+        <input type="number" name="t10" value="{{ registro[2] }}" required />
+        <label>20 kg:</label>
+        <input type="number" name="t20" value="{{ registro[3] }}" required />
+        <label>30 kg:</label>
+        <input type="number" name="t30" value="{{ registro[4] }}" required />
+      </section>
+
+      <section>
+        <h2>Cambio disponible</h2>
+        <label>Billetes:</label>
+        <input
+          type="number"
+          name="billetes"
+          value="{{ registro[5] }}"
+          required
+        />
+        <label>Monedas $10 y $5:</label>
+        <input
+          type="number"
+          name="monedas_10_5"
+          value="{{ registro[6] }}"
+          required
+        />
+        <label>Monedas $2 y $1:</label>
+        <input
+          type="number"
+          name="monedas_1_2"
+          value="{{ registro[7] }}"
+          required
+        />
+      </section>
+
+      <button type="submit">Actualizar registro</button>
+      <a class="boton-secundario" href="/historial">← Cancelar</a>
+    </form>
+  </body>
+</html>
