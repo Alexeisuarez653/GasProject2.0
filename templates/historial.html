@@ -43,19 +43,18 @@
         {% for fila in registros %}
         
         <tr>
-        <td>{{ fila[0] }}</td> <!-- Fecha, acuerdateeee en estos campos-->
-        <td>{{ fila[1] }}</td> <!-- tanques10 -->
-        <td>{{ fila[2] }}</td> <!-- tanques20 -->
-        <td>{{ fila[3] }}</td> <!-- tanques30 -->
-        <td>{{ fila[4] }}</td> <!-- total de tanques -->
-        <td>{{ fila[5] }}</td> <!-- total kg -->
-        <td>${{ fila[6] }}</td> <!-- billetes -->
-        <td>${{ fila[7] }}</td> <!-- monedas 10/5 -->
-        <td>${{ fila[8] }}</td> <!-- monedas 2/1 -->
-        <td><strong>${{ fila[9] }}</strong></td> <!-- cambio -->
-        <td>{{ fila[10] }}</td> <!-- usuario -->
-        <td>{{ "%.2f"|format(fila[11]) }}</td> <!-- total_venta -->
-        <td>
+          <td>{{ fila[0] }}</td> <!-- Fecha -->
+          <td>{{ fila[1] }}</td> <!-- 10 kg -->
+          <td>{{ fila[2] }}</td> <!-- 20 kg -->
+          <td>{{ fila[3] }}</td> <!-- 30 kg -->
+          <td>{{ fila[4] }}</td> <!-- Total tanques -->
+          <td>{{ fila[5] }}</td> <!-- Total kg -->
+          <td>{{ fila[6] }}</td> <!-- Billetes -->
+          <td>{{ fila[7] }}</td> <!-- $10 y $5 -->
+          <td>{{ fila[8] }}</td> <!-- $2 y $1 -->
+          <td><strong>${{ fila[9] }}</strong></td> <!-- Cambio total -->
+          <td>{{ "%.2f"|format(fila[10]) }}</td> <!-- Total venta -->
+          <td>{{ fila[11] }}</td> <!-- Usuario -->
           <td>
             <a class="boton-secundario" href="/editar/{{ fila[11] }}">Editar</a>
             <form method="POST" action="/eliminar/{{ fila[11] }}" style="display:inline;" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este registro?');">

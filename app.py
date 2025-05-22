@@ -94,13 +94,13 @@ def historial():
         if usuario:
             cursor.execute('''
     SELECT fecha, t10, t20, t30, total_tanques, total_kg, billetes,
-           monedas_10_5, monedas_1_2, total_cambio, usuario, total_venta
+           monedas_10_5, monedas_1_2, total_cambio, total_venta, usuario
     FROM ventas ORDER BY fecha DESC
     ''')
         else:          
             cursor.execute('''
     SELECT fecha, t10, t20, t30, total_tanques, total_kg, billetes,
-           monedas_10_5, monedas_1_2, total_cambio, usuario, total_venta
+           monedas_10_5, monedas_1_2, total_cambio, total_venta, usuario
     FROM ventas ORDER BY fecha DESC
     ''')
 
