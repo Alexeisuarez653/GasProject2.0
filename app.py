@@ -92,9 +92,6 @@ def historial():
     with sqlite3.connect('DB/gas.db') as conn:
         cursor = conn.cursor()
         if usuario is not None and usuario != '':
-            print("DEBUG: valor de usuario =>", usuario)
-            print("DEBUG: tipo de usuario =>", type(usuario))
-            print("DEBUG: parámetros enviados =>", (usuario,))
 
             cursor.execute('''
     SELECT id,fecha, t10, t20, t30, total_tanques, total_kg, billetes,
