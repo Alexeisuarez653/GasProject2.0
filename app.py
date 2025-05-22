@@ -23,15 +23,36 @@ def init_db():
                 monedas_1_2 INTEGER,
                 total_tanques INTEGER,
                 total_kg INTEGER,
-                total_cambio INTEGER
-                usuario TEXT
+                total_cambio INTEGER,
+                usuario TEXT,
+                total_venta REAL
+            )
+        ''')
+        conn.execute('DROP TABLE IF EXISTS precios')
+        conn.execute('''
+                CREATE TABLE precios (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                fecha TEXT,
+                precio_t10 REAL,
+                precio_t20 REAL,
+                precio_t30 REAL
             )
         ''')
 
 @app.route('/')
 def index():
     usuario = request.args.get('usuario', 'desconocido')
-    return render_template('index.html')
+    with sqlite3.connect('DB/gas.db') as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT precio_t10, precio_t20, precio_t30 FROM precios ORDER BY id DESC LIMIT 1")
+        row = cursor.fetchone()
+
+        precios = {
+            'precio_t10': row[0] if row else 0,
+            'precio_t20': row[1] if row else 0,
+            'precio_t30': row[2] if row else 0,
+        }
+    return render_template('index.html',usuario=usuario, precios=precios )
 
 @app.route('/guardar', methods=['POST'])
 def guardar():
@@ -49,12 +70,19 @@ def guardar():
     total_tanques = t10 + t20 + t30
     total_kg = (t10 * 10) + (t20 * 20) + (t30 * 30)
     total_cambio = billetes + monedas_10_5 + monedas_1_2
-
+    precio_t10 = float(data.get('precio_t10') or 0)
+    precio_t20 = float(data.get('precio_t20') or 0)
+    precio_t30 = float(data.get('precio_t30') or 0)
+    total_venta = (t10 * precio_t10) + (t20 * precio_t20) + (t30 * precio_t30)
     with sqlite3.connect('DB/gas.db') as conn:
         conn.execute('''
-            INSERT INTO ventas (fecha, t10, t20, t30, billetes, monedas_10_5, monedas_1_2, total_tanques, total_kg, total_cambio, usuario)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ''', (str(date.today()), t10, t20, t30, billetes, monedas_10_5, monedas_1_2, total_tanques, total_kg, total_cambio, usuario))
+    INSERT INTO ventas (fecha, t10, t20, t30, billetes, monedas_10_5, monedas_1_2,
+    total_tanques, total_kg, total_cambio, usuario, total_venta)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ''', (
+    str(date.today()), t10, t20, t30, billetes, monedas_10_5, monedas_1_2,
+    total_tanques, total_kg, total_cambio, usuario, total_venta
+))
     flash('✅ Registro guardado correctamente.')
     return redirect('/')
 @app.route('/historial')
@@ -65,16 +93,16 @@ def historial():
         cursor = conn.cursor()
         if usuario:
             cursor.execute('''
-                SELECT fecha, t10, t20, t30, total_tanques, total_kg, billetes, monedas_10_5, monedas_1_2, total_cambio, usuario, id
-
-                FROM ventas WHERE usuario = ? ORDER BY fecha DESC
-            ''', (usuario,))
+    SELECT fecha, t10, t20, t30, total_tanques, total_kg, billetes,
+           monedas_10_5, monedas_1_2, total_cambio, usuario, total_venta
+    FROM ventas ORDER BY fecha DESC
+    ''')
         else:          
             cursor.execute('''
-            SELECT fecha, t10, t20, t30, total_tanques, total_kg, billetes,
-               monedas_10_5, monedas_1_2, total_cambio, usuario, id
-                FROM ventas ORDER BY fecha DESC
-                ''')
+    SELECT fecha, t10, t20, t30, total_tanques, total_kg, billetes,
+           monedas_10_5, monedas_1_2, total_cambio, usuario, total_venta
+    FROM ventas ORDER BY fecha DESC
+    ''')
 
 
         registros = cursor.fetchall()
@@ -117,7 +145,7 @@ def editar(id):
 
     return render_template('editar.html', registro=registro)
 @app.route('/eliminar/<int:id>', methods=['POST'])
-def eliminar(id):
+def eliminar(id): 
     with sqlite3.connect('DB/gas.db') as conn:
         cursor = conn.cursor()
         cursor.execute('DELETE FROM ventas WHERE id = ?', (id,))
@@ -131,7 +159,7 @@ def historial_pdf():
         cursor = conn.cursor()
         cursor.execute('''
             SELECT fecha, t10, t20, t30, total_tanques, total_kg,
-                   billetes, monedas_10_5, monedas_1_2, total_cambio, id
+                   billetes, monedas_10_5, monedas_1_2, total_cambio, usuario, total_venta
             FROM ventas ORDER BY fecha DESC
         ''')
         registros = cursor.fetchall()
@@ -143,11 +171,20 @@ def historial_pdf():
     response.headers['Content-Type'] = 'application/pdf'
     response.headers['Content-Disposition'] = 'inline; filename=historial_ventas.pdf'
     return response
-
+def obtener_precios_actuales():
+    with sqlite3.connect('DB/gas.db') as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT precio_t10, precio_t20, precio_t30 FROM precios ORDER BY id DESC LIMIT 1")
+        resultado = cursor.fetchone()
+        if resultado:
+            return resultado  # precios como tupla
+        else:
+            return (0.0, 0.0, 0.0)
 #http://127.0.0.1:5000/  <- ruta de navegador para que no se me olvide
 if __name__ == '__main__':
     init_db()
+    print("Base de datos inicializada")
     # app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)
-    app.run()
+    app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)
 
 

@@ -44,7 +44,7 @@ function actualizarTotalesTanques() {
     const totalCambio = billetes + monedas10_5 + monedas1_2;
   
   });
-  // Ocultar el mensaje después de 3 segundos
+  // Ocultar el mensaje de la pantalla después de 3 segundos
 window.addEventListener("DOMContentLoaded", () => {
   const flashMessage = document.getElementById("flash-message");
   if (flashMessage) {

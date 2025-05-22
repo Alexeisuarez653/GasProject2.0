@@ -1,66 +1,98 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <title>Registro de Ventas</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-</head>
-<body>
-  <h1>Registro de Ventas - Gas LP</h1>
-  {% with mensajes = get_flashed_messages() %}
-  {% if mensajes %}
-    <div id="flash-message" class="mensaje-flash">
-      {{ mensajes[0] }}
-    </div>
-  {% endif %}
-{% endwith %}
-<form action="/guardar" method="POST">
-  <label for="usuario">Usuario:</label>
-  <select id="usuario" name="usuario" required>
-    <option value="alexei">Alexei</option>
-    <option value="raul">Raúl</option>
-  </select>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Registro de Ventas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+  </head>
+  <body>
+    <h1>Registro de Ventas - Gas LP</h1>
+    {% with mensajes = get_flashed_messages() %} {% if mensajes %}
+    <div id="flash-message" class="mensaje-flash">{{ mensajes[0] }}</div>
+    {% endif %} {% endwith %}
+    <form action="/guardar" method="POST">
+      <label for="usuario">Usuario:</label>
+      <select id="usuario" name="usuario" required>
+        <option value="alexei">Alexei</option>
+        <option value="raul">Raúl</option>
+      </select>
 
-    <section>
-      <h2>Tanques entregados</h2>
-      <label>10 kg:</label>
-      <input type="number" name="t10" id="t10" min="0" value="0">
-      <label>20 kg:</label>
-      <input type="number" name="t20" id="t20" min="0" value="0">
-      <label>30 kg:</label>
-      <input type="number" name="t30" id="t30" min="0" value="0">
+      <section>
+        <h2>Tanques entregados</h2>
+        <label>10 kg:</label>
+        <input type="number" name="t10" id="t10" min="0" value="0" />
+        <label>20 kg:</label>
+        <input type="number" name="t20" id="t20" min="0" value="0" />
+        <label>30 kg:</label>
+        <input type="number" name="t30" id="t30" min="0" value="0" />
+        <h2>Precios por tanque</h2>
+        <label>10 kg: $</label>
+        <input
+          type="number"
+          step="0.01"
+          name="precio_t10"
+          required
+          value="{{ precios.precio_t10 if precios.precio_t10 is not none else '' }}"
+        /><br />
+        <label>20 kg: $</label>
+        <input
+          type="number"
+          step="0.01"
+          name="precio_t20"
+          required
+          value="{{ precios.precio_t10 if precios.precio_t20 is not none else '' }}"
+        /><br />
+        <label>30 kg: $</label>
+        <input
+          type="number"
+          step="0.01"
+          name="precio_t30"
+          required
+          value="{{ precios.precio_t10 if precios.precio_t30 is not none else '' }}"
+        /><br />
+        <div class="result">
+          <p>Total tanques: <span id="totalTanques">0</span></p>
+          <p>Total kg: <span id="totalKg">0</span> kg</p>
+        </div>
+      </section>
 
-      <div class="result">
-        <p>Total tanques: <span id="totalTanques">0</span></p>
-        <p>Total kg: <span id="totalKg">0</span> kg</p>
-      </div>
-    </section>
+      <section>
+        <h2>Cambio disponible</h2>
+        <label>Billetes:</label>
+        <input type="number" name="billetes" id="billetes" min="0" value="0" />
+        <label>Monedas de $10 y $5:</label>
+        <input
+          type="number"
+          name="monedas_10_5"
+          id="monedas_10_5"
+          min="0"
+          value="0"
+        />
+        <label>Monedas de $2 y $1:</label>
+        <input
+          type="number"
+          name="monedas_1_2"
+          id="monedas_1_2"
+          min="0"
+          value="0"
+        />
 
-    <section>
-      <h2>Cambio disponible</h2>
-      <label>Billetes:</label>
-      <input type="number" name="billetes" id="billetes" min="0" value="0">
-      <label>Monedas de $10 y $5:</label>
-      <input type="number" name="monedas_10_5" id="monedas_10_5" min="0" value="0">
-      <label>Monedas de $2 y $1:</label>
-      <input type="number" name="monedas_1_2" id="monedas_1_2" min="0" value="0">
+        <div class="result">
+          <p>Total cambio disponible: <span id="totalCambio">0</span> pesos</p>
+        </div>
+      </section>
+      <input type="hidden" name="usuario" value="{{ usuario }}" />
 
-      <div class="result">
-        <p>Total cambio disponible: <span id="totalCambio">0</span> pesos</p>
-      </div>
-    </section>
-    <input type="hidden" name="usuario" value="{{ usuario }}">
+      <button type="submit">Guardar registro</button>
+    </form>
 
-    <button type="submit">Guardar registro</button>
-  </form>
-
-  <script src="{{ url_for('static', filename='scripts.js') }}"></script>
-  <hr>
-  <hr>
-  <a class="boton-secundario" href="/historial">Ver historial de ventas →</a>
-  
-
-
-</body>
+    <script src="{{ url_for('static', filename='scripts.js') }}"></script>
+    <hr />
+    <hr />
+    <a class="boton-secundario" href="/historial">Ver historial de ventas →</a>
+  </body>
 </html>

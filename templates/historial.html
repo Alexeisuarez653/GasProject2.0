@@ -32,7 +32,9 @@
           <th>$10 y $5</th>
           <th>$2 y $1</th>
           <th>Cambio total</th>
+          <th>Total venta</th>
           <th>Usuario</th>
+
         </tr>
       </thead>
       
@@ -42,16 +44,17 @@
         
         <tr>
         <td>{{ fila[0] }}</td> <!-- Fecha, acuerdateeee en estos campos-->
-        <td>{{ fila[1] }}</td> <!-- t10 -->
-        <td>{{ fila[2] }}</td> <!-- t20 -->
-        <td>{{ fila[3] }}</td> <!-- t30 -->
-        <td>{{ fila[4] }}</td> <!-- total tanques -->
+        <td>{{ fila[1] }}</td> <!-- tanques10 -->
+        <td>{{ fila[2] }}</td> <!-- tanques20 -->
+        <td>{{ fila[3] }}</td> <!-- tanques30 -->
+        <td>{{ fila[4] }}</td> <!-- total de tanques -->
         <td>{{ fila[5] }}</td> <!-- total kg -->
         <td>${{ fila[6] }}</td> <!-- billetes -->
         <td>${{ fila[7] }}</td> <!-- monedas 10/5 -->
         <td>${{ fila[8] }}</td> <!-- monedas 2/1 -->
         <td><strong>${{ fila[9] }}</strong></td> <!-- cambio -->
-        <td>{{ fila[10] }}</td><!-- usuario -->
+        <td>{{ fila[10] }}</td> <!-- usuario -->
+        <td>{{ "%.2f"|format(fila[11]) }}</td> <!-- total_venta -->
         <td>
           <td>
             <a class="boton-secundario" href="/editar/{{ fila[11] }}">Editar</a>
