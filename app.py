@@ -92,7 +92,6 @@ def historial():
     with sqlite3.connect('DB/gas.db') as conn:
         cursor = conn.cursor()
         if usuario is not None and usuario != '':
-
             cursor.execute('''
     SELECT id,fecha, t10, t20, t30, total_tanques, total_kg, billetes,
            monedas_10_5, monedas_1_2, total_cambio, total_venta, usuario
