@@ -91,15 +91,19 @@ def historial():
 
     with sqlite3.connect('DB/gas.db') as conn:
         cursor = conn.cursor()
-        if usuario:
+        if usuario is not None and usuario != '':
+            print("DEBUG: valor de usuario =>", usuario)
+            print("DEBUG: tipo de usuario =>", type(usuario))
+            print("DEBUG: parámetros enviados =>", (usuario,))
+
             cursor.execute('''
-    SELECT fecha, t10, t20, t30, total_tanques, total_kg, billetes,
+    SELECT id,fecha, t10, t20, t30, total_tanques, total_kg, billetes,
            monedas_10_5, monedas_1_2, total_cambio, total_venta, usuario
-    FROM ventas ORDER BY fecha DESC
-    ''')
+           FROM ventas WHERE usuario = ? ORDER BY fecha DESC
+            ''',[usuario])
         else:          
             cursor.execute('''
-    SELECT fecha, t10, t20, t30, total_tanques, total_kg, billetes,
+    SELECT id,fecha, t10, t20, t30, total_tanques, total_kg, billetes,
            monedas_10_5, monedas_1_2, total_cambio, total_venta, usuario
     FROM ventas ORDER BY fecha DESC
     ''')
@@ -183,8 +187,7 @@ def obtener_precios_actuales():
 #http://127.0.0.1:5000/  <- ruta de navegador para que no se me olvide
 if __name__ == '__main__':
     init_db()
-    print("Base de datos inicializada")
     # app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)
-    app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)
+    app.run()
 
 
