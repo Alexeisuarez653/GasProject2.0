@@ -28,7 +28,7 @@ def init_db():
                 total_venta REAL
             )
         ''')
-        conn.execute('DROP TABLE IF EXISTS precios')
+       
         conn.execute('''
                 CREATE TABLE precios (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -74,6 +74,14 @@ def guardar():
     precio_t20 = float(data.get('precio_t20') or 0)
     precio_t30 = float(data.get('precio_t30') or 0)
     total_venta = (t10 * precio_t10) + (t20 * precio_t20) + (t30 * precio_t30)
+    # Guardar los precios en la tabla precios
+    with sqlite3.connect('DB/gas.db') as conn:
+        cursor = conn.cursor()
+        cursor.execute('''
+        INSERT INTO precios (fecha, precio_t10, precio_t20, precio_t30)
+        VALUES (?, ?, ?, ?)
+        ''', (str(date.today()), precio_t10, precio_t20, precio_t30))
+        conn.commit()
     with sqlite3.connect('DB/gas.db') as conn:
         conn.execute('''
     INSERT INTO ventas (fecha, t10, t20, t30, billetes, monedas_10_5, monedas_1_2,
@@ -124,15 +132,33 @@ def editar(id):
         total_kg = (t10 * 10) + (t20 * 20) + (t30 * 30)
         total_cambio = billetes + monedas_10_5 + monedas_1_2
 
+        # Obtener precios desde la base de datos
+        with sqlite3.connect('DB/gas.db') as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT precio_t10, precio_t20, precio_t30 FROM precios ORDER BY id DESC LIMIT 1")
+            precios = cursor.fetchone()
+            print("DEBUG precios extraídos de DB:", precios)
+        # Asignar precios (si hay, sino 0)
+        if precios:
+            precio_t10, precio_t20, precio_t30 = precios
+        else:
+            precio_t10 = precio_t20 = precio_t30 = 0
+
+        # Calcular total de la venta
+        total_venta = (t10 * precio_t10) + (t20 * precio_t20) + (t30 * precio_t30)
+        print("T10:", t10, "T20:", t20, "T30:", t30)
+        print("Precios:", precio_t10, precio_t20, precio_t30)
+        print("Total venta:", total_venta)
+
         with sqlite3.connect('DB/gas.db') as conn:
             conn.execute('''
-                UPDATE ventas SET
+                UPDATE ventas SET 
                     t10 = ?, t20 = ?, t30 = ?,
                     billetes = ?, monedas_10_5 = ?, monedas_1_2 = ?,
-                    total_tanques = ?, total_kg = ?, total_cambio = ?
+                    total_tanques = ?, total_kg = ?, total_cambio = ?, total_venta = ?
                 WHERE id = ?
             ''', (t10, t20, t30, billetes, monedas_10_5, monedas_1_2,
-                  total_tanques, total_kg, total_cambio, id))
+                  total_tanques, total_kg, total_cambio, total_venta, id))
 
         flash('✅ Registro actualizado correctamente.')
         return redirect('/historial')
@@ -149,6 +175,7 @@ def eliminar(id):
     with sqlite3.connect('DB/gas.db') as conn:
         cursor = conn.cursor()
         cursor.execute('DELETE FROM ventas WHERE id = ?', (id,))
+        cursor.execute('DELETE FROM precios WHERE id = ?', (id,))
         conn.commit()
         flash('🗑️ Registro eliminado correctamente.')
     return redirect('/historial')
@@ -171,15 +198,8 @@ def historial_pdf():
     response.headers['Content-Type'] = 'application/pdf'
     response.headers['Content-Disposition'] = 'inline; filename=historial_ventas.pdf'
     return response
-def obtener_precios_actuales():
-    with sqlite3.connect('DB/gas.db') as conn:
-        cursor = conn.cursor()
-        cursor.execute("SELECT precio_t10, precio_t20, precio_t30 FROM precios ORDER BY id DESC LIMIT 1")
-        resultado = cursor.fetchone()
-        if resultado:
-            return resultado  # precios como tupla
-        else:
-            return (0.0, 0.0, 0.0)
+
+    
 #http://127.0.0.1:5000/  <- ruta de navegador para que no se me olvide
 if __name__ == '__main__':
     init_db()
