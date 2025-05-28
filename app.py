@@ -146,9 +146,6 @@ def editar(id):
 
         # Calcular total de la venta
         total_venta = (t10 * precio_t10) + (t20 * precio_t20) + (t30 * precio_t30)
-        print("T10:", t10, "T20:", t20, "T30:", t30)
-        print("Precios:", precio_t10, precio_t20, precio_t30)
-        print("Total venta:", total_venta)
 
         with sqlite3.connect('DB/gas.db') as conn:
             conn.execute('''
