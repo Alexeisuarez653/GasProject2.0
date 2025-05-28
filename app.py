@@ -137,7 +137,7 @@ def editar(id):
             cursor = conn.cursor()
             cursor.execute("SELECT precio_t10, precio_t20, precio_t30 FROM precios ORDER BY id DESC LIMIT 1")
             precios = cursor.fetchone()
-            print("DEBUG precios extraídos de DB:", precios)
+           
         # Asignar precios (si hay, sino 0)
         if precios:
             precio_t10, precio_t20, precio_t30 = precios
@@ -201,6 +201,6 @@ def historial_pdf():
 if __name__ == '__main__':
     init_db()
     # app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)
-    app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)
+    app.run()
 
 
