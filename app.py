@@ -30,7 +30,7 @@ def init_db():
         ''')
        
         conn.execute('''
-                CREATE TABLE precios (
+                CREATE TABLE IF NOT EXISTS precios (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 fecha TEXT,
                 precio_t10 REAL,
@@ -201,6 +201,6 @@ def historial_pdf():
 if __name__ == '__main__':
     init_db()
     # app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)
-    app.run()
+    app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)
 
 
