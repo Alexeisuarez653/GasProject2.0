@@ -44,7 +44,7 @@
           step="0.01"
           name="precio_t20"
           required
-          value="{{ precios.precio_t10 if precios.precio_t20 is not none else '' }}"
+          value="{{ precios.precio_t20 if precios.precio_t20 is not none else '' }}"
         /><br />
         <label>30 kg: $</label>
         <input
@@ -52,7 +52,7 @@
           step="0.01"
           name="precio_t30"
           required
-          value="{{ precios.precio_t10 if precios.precio_t30 is not none else '' }}"
+          value="{{ precios.precio_t30 if precios.precio_t30 is not none else '' }}"
         /><br />
         <div class="result">
           <p>Total tanques: <span id="totalTanques">0</span></p>
